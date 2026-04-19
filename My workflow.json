@@ -1,0 +1,141 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "72dae7c2-e1d9-4ac4-a850-1bf372ffb0e0",
+      "name": "Gmail Trigger",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xUHWEpMGbP9dY0Fr",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=ACT AS: A high-speed AI Life Coach.\n\nYOUR TASK: Analyze the incoming email text provided below.\n\nREQUIRED OUTPUT FORMAT:\n\nOriginal Message: (Repeat the message text)\n\n5-Word Summary: (Summarize it in exactly five words)\n\nHidden Emotion: (Identify the core feeling of the sender)\n\nBold Advice: (Give one powerful, high-speed life tip)\n\nEMAIL TEXT TO ANALYZE: > {{ $json.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "51cb1534-f8fa-43cb-9395-9de15b487537",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "3127ae3d-ace7-41d6-9b8a-bd4560d77d68",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4JfBcRUvB99cJzRy",
+          "name": "Google Gemini(PaLM) Api account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "message": "={{ $node[\"AI Agent\"].json[\"output\"] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "249819bc-a66b-408c-a71b-66f87e02a92f",
+      "name": "Reply to a message",
+      "webhookId": "f12baeab-e3ad-408d-9db5-54be38957175",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xUHWEpMGbP9dY0Fr",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e986a8c1-76e2-411e-8d4d-052031945ede",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "29b386143c3a6d1c024fd8f389ba4f303c451ebabb8f4fcbf871538cf8c2508a"
+  },
+  "id": "DjOd3sT5d8b6yfvk",
+  "tags": []
+}
